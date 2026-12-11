@@ -1,5 +1,23 @@
 package com.example.data.model
 
+enum class UserRole(val labelHindi: String, val badgeText: String) {
+    ADMIN("एडमिन (GPL सुधार अधिकार)", "ADMIN"),
+    OFFICER("अधिकारी (केवल देखें)", "OFFICER");
+
+    companion object {
+        fun fromRaw(raw: String?): UserRole =
+            entries.firstOrNull { it.name.equals(raw, ignoreCase = true) } ?: OFFICER
+    }
+}
+
+data class LoggedInUser(
+    val username: String,
+    val displayName: String,
+    val role: UserRole
+) {
+    val isAdmin: Boolean get() = role == UserRole.ADMIN
+}
+
 data class AntennaInfo(
     val zeroDbGp: String? = null,
     val threeDbGp: String? = null,
@@ -39,13 +57,20 @@ data class GplDeployment(
     val aniRecords: List<AniRecord>,
     val aniOnly: Boolean = false,
     val distanceFromDcr: String? = null,
-    val antennaHeightFeet: String? = null
+    val antennaHeightFeet: String? = null,
+    val recordId: String = "",
+    val isModified: Boolean = false,
+    val isCustomRecord: Boolean = false,
+    val lastUpdatedBy: String? = null,
+    val lastUpdatedAt: Long? = null
 ) {
     val displayTitle: String
         get() = location?.ifBlank { null } ?: "Unknown Location / ANI Only"
 
     val uniqueKey: String
-        get() = "$slNo|$pdfPage|${location ?: ""}|${equipmentCodes.joinToString()}"
+        get() = recordId.ifBlank {
+            "$slNo|$pdfPage|${location ?: ""}|${equipmentCodes.joinToString()}"
+        }
 }
 
 data class StationDistanceHeightItem(

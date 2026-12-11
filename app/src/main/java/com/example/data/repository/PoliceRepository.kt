@@ -2,8 +2,10 @@ package com.example.data.repository
 
 import android.content.Context
 import com.example.data.local.BookmarkEntity
+import com.example.data.local.GplOverrideEntity
 import com.example.data.local.PoliceDao
 import com.example.data.local.RecentSearchEntity
+import com.example.data.local.SetTransferEntity
 import com.example.data.model.AniRecord
 import com.example.data.model.AntennaInfo
 import com.example.data.model.DirectoryContact
@@ -16,6 +18,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class PoliceRepository(
@@ -23,20 +27,30 @@ class PoliceRepository(
     private val dao: PoliceDao
 ) {
     private var isInitialized = false
-    private val gplDeployments = mutableListOf<GplDeployment>()
-    private val allAni = mutableListOf<AniRecord>()
-    private val gplByCode = mutableMapOf<String, MutableList<GplDeployment>>()
-    private val allUniqueCodes = mutableSetOf<String>()
+    private val baseGplDeployments = mutableListOf<GplDeployment>()
+    private val baseAniList = mutableListOf<AniRecord>()
+
+    @Volatile
+    private var activeGplDeployments: List<GplDeployment> = emptyList()
+
+    @Volatile
+    private var gplByCode: Map<String, List<GplDeployment>> = emptyMap()
+
+    @Volatile
+    private var allUniqueCodes: Set<String> = emptySet()
+
     private val stationDistancesHeights = mutableListOf<com.example.data.model.StationDistanceHeightItem>()
 
     val bookmarks: Flow<List<BookmarkEntity>> = dao.getAllBookmarks()
     val recentSearches: Flow<List<RecentSearchEntity>> = dao.getRecentSearches()
+    val gplOverrides: Flow<List<GplOverrideEntity>> = dao.getAllGplOverrides()
+    val setTransfers: Flow<List<SetTransferEntity>> = dao.getAllTransfers()
 
     suspend fun initialize() = withContext(Dispatchers.IO) {
         if (isInitialized) return@withContext
 
         try {
-            // Load GPL Deployments
+            // Load embedded GPL Deployments (baseline)
             val gplJsonStr = context.assets.open("gpl_deployments.json").bufferedReader().use { it.readText() }
             val gplArray = JSONArray(gplJsonStr)
 
@@ -46,7 +60,7 @@ class PoliceRepository(
                 val pdfPage = obj.optString("pdfPage", "")
                 val location = obj.optString("location", "").takeIf { it != "null" && it.isNotBlank() }
                 val stMobSet = obj.optString("stMobSetNX3720", "").takeIf { it != "null" && it.isNotBlank() }
-                
+
                 val antennaObj = obj.optJSONObject("antenna")
                 val antenna = AntennaInfo(
                     zeroDbGp = antennaObj?.optString("0 db GP", "")?.takeIf { it != "null" && it.isNotBlank() },
@@ -72,7 +86,6 @@ class PoliceRepository(
                         val code = eqCodesArray.getString(c)
                         if (code.isNotBlank() && code != "null") {
                             eqCodesList.add(code.trim())
-                            allUniqueCodes.add(norm(code))
                         }
                     }
                 }
@@ -98,33 +111,32 @@ class PoliceRepository(
                 val distFromDcr = obj.optString("distanceFromDcr", "").takeIf { it != "null" && it.isNotBlank() }
                 val antHeight = obj.optString("antennaHeightFeet", "").takeIf { it != "null" && it.isNotBlank() }
 
-                val deployment = GplDeployment(
-                    slNo = slNo,
-                    pdfPage = pdfPage,
-                    location = location,
-                    stMobSetNX3720 = stMobSet,
-                    antenna = antenna,
-                    powerSupply = powerSupply,
-                    battery12V = battery12V,
-                    tMast = tMast,
-                    giPole = giPole,
-                    pneumaticMast = pneumaticMast,
-                    hhSetNX3220 = hhSet,
-                    suBattsCharger = suBattsCharger,
-                    paSystem = paSystem,
-                    remarks = remarks,
-                    equipmentCodes = eqCodesList,
-                    aniRecords = aniList,
-                    aniOnly = false,
-                    distanceFromDcr = distFromDcr,
-                    antennaHeightFeet = antHeight
+                baseGplDeployments.add(
+                    GplDeployment(
+                        slNo = slNo,
+                        pdfPage = pdfPage,
+                        location = location,
+                        stMobSetNX3720 = stMobSet,
+                        antenna = antenna,
+                        powerSupply = powerSupply,
+                        battery12V = battery12V,
+                        tMast = tMast,
+                        giPole = giPole,
+                        pneumaticMast = pneumaticMast,
+                        hhSetNX3220 = hhSet,
+                        suBattsCharger = suBattsCharger,
+                        paSystem = paSystem,
+                        remarks = remarks,
+                        equipmentCodes = eqCodesList,
+                        aniRecords = aniList,
+                        aniOnly = false,
+                        distanceFromDcr = distFromDcr,
+                        antennaHeightFeet = antHeight,
+                        recordId = "gpl_$i",
+                        isModified = false,
+                        isCustomRecord = false
+                    )
                 )
-                gplDeployments.add(deployment)
-
-                for (code in eqCodesList) {
-                    val nCode = norm(code)
-                    gplByCode.getOrPut(nCode) { mutableListOf() }.add(deployment)
-                }
             }
 
             // Load 47 Station Distances and Heights
@@ -152,10 +164,7 @@ class PoliceRepository(
             for (i in 0 until allAniArray.length()) {
                 val aniObj = allAniArray.getJSONObject(i)
                 val setNum = aniObj.optString("setNumber", "").takeIf { it != "null" && it.isNotBlank() }
-                if (!setNum.isNullOrBlank()) {
-                    allUniqueCodes.add(norm(setNum))
-                }
-                allAni.add(
+                baseAniList.add(
                     AniRecord(
                         slNo = aniObj.optInt("slNo"),
                         setNumber = setNum,
@@ -167,28 +176,367 @@ class PoliceRepository(
                 )
             }
 
+            val existingOverrides = dao.getAllGplOverridesOnce()
+            rebuildMergedIndex(existingOverrides)
+
             isInitialized = true
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    fun getTotalEntriesCount(): Int = gplDeployments.size
+    fun applyOverrides(overrides: List<GplOverrideEntity>) {
+        if (!isInitialized) return
+        rebuildMergedIndex(overrides)
+    }
+
+    private fun rebuildMergedIndex(overrides: List<GplOverrideEntity>) {
+        val overrideById = overrides.associateBy { it.recordId }
+        val mergedList = mutableListOf<GplDeployment>()
+
+        // 1. Merge overrides onto baseline records in original order
+        for (base in baseGplDeployments) {
+            val ov = overrideById[base.recordId]
+            if (ov != null) {
+                mergedList.add(ov.toDeployment())
+            } else {
+                mergedList.add(base)
+            }
+        }
+
+        // 2. Append any Admin-created custom deployment entries
+        val baseIds = baseGplDeployments.map { it.recordId }.toSet()
+        overrides
+            .filter { it.recordId !in baseIds }
+            .sortedBy { it.slNo }
+            .forEach { ov ->
+                mergedList.add(ov.toDeployment())
+            }
+
+        // 3. Rebuild fast lookup maps
+        val codeMap = mutableMapOf<String, MutableList<GplDeployment>>()
+        val uniqueCodes = mutableSetOf<String>()
+
+        for (dep in mergedList) {
+            for (code in dep.equipmentCodes) {
+                val nCode = norm(code)
+                if (nCode.isNotBlank()) {
+                    uniqueCodes.add(nCode)
+                    codeMap.getOrPut(nCode) { mutableListOf() }.add(dep)
+                }
+            }
+        }
+        for (a in baseAniList) {
+            if (!a.setNumber.isNullOrBlank()) {
+                uniqueCodes.add(norm(a.setNumber))
+            }
+        }
+
+        activeGplDeployments = mergedList
+        gplByCode = codeMap
+        allUniqueCodes = uniqueCodes
+    }
+
+    fun getAllDeployments(): List<GplDeployment> = activeGplDeployments
+
+    fun getDeploymentById(recordId: String): GplDeployment? =
+        activeGplDeployments.firstOrNull { it.recordId == recordId }
+
+    fun getTotalEntriesCount(): Int = activeGplDeployments.size
     fun getTotalUniqueCodesCount(): Int = allUniqueCodes.size
     fun getStationDistancesHeights(): List<com.example.data.model.StationDistanceHeightItem> = stationDistancesHeights
 
+    // --- Admin GPL Record Editing & Creation ---
+    suspend fun saveGplDeploymentEdit(
+        updated: GplDeployment,
+        updatedBy: String
+    ): Result<GplDeployment> = withContext(Dispatchers.IO) {
+        try {
+            val resolvedRecordId = updated.recordId.ifBlank {
+                "custom_${System.currentTimeMillis()}"
+            }
+            val now = System.currentTimeMillis()
+            val cleanedCodes = updated.equipmentCodes
+                .map { it.trim().uppercase(Locale.ROOT) }
+                .filter { it.isNotBlank() }
+                .distinct()
+
+            val cleanedAni = updated.aniRecords
+                .filter { !it.ani.isNullOrBlank() || !it.setNumber.isNullOrBlank() }
+                .mapIndexed { idx, rec ->
+                    rec.copy(
+                        slNo = if (rec.slNo > 0) rec.slNo else idx + 1,
+                        ani = rec.ani?.trim()?.takeIf { it.isNotBlank() },
+                        setNumber = rec.setNumber?.trim()?.uppercase(Locale.ROOT)?.takeIf { it.isNotBlank() },
+                        whereDeployed = updated.location?.trim()?.takeIf { it.isNotBlank() } ?: rec.whereDeployed,
+                        source = rec.source ?: "Admin Updated"
+                    )
+                }
+
+            val finalDeployment = updated.copy(
+                recordId = resolvedRecordId,
+                location = updated.location?.trim()?.takeIf { it.isNotBlank() },
+                stMobSetNX3720 = updated.stMobSetNX3720?.trim()?.takeIf { it.isNotBlank() },
+                hhSetNX3220 = updated.hhSetNX3220?.trim()?.takeIf { it.isNotBlank() },
+                powerSupply = updated.powerSupply?.trim()?.takeIf { it.isNotBlank() },
+                battery12V = updated.battery12V?.trim()?.takeIf { it.isNotBlank() },
+                paSystem = updated.paSystem?.trim()?.takeIf { it.isNotBlank() },
+                distanceFromDcr = updated.distanceFromDcr?.trim()?.takeIf { it.isNotBlank() },
+                antennaHeightFeet = updated.antennaHeightFeet?.trim()?.takeIf { it.isNotBlank() },
+                remarks = updated.remarks?.trim()?.takeIf { it.isNotBlank() },
+                antenna = AntennaInfo(
+                    zeroDbGp = updated.antenna.zeroDbGp?.trim()?.takeIf { it.isNotBlank() },
+                    threeDbGp = updated.antenna.threeDbGp?.trim()?.takeIf { it.isNotBlank() },
+                    zeroDbMagnetic = updated.antenna.zeroDbMagnetic?.trim()?.takeIf { it.isNotBlank() },
+                    whipAntenna = updated.antenna.whipAntenna?.trim()?.takeIf { it.isNotBlank() }
+                ),
+                equipmentCodes = cleanedCodes,
+                aniRecords = cleanedAni,
+                isModified = true,
+                lastUpdatedBy = updatedBy,
+                lastUpdatedAt = now
+            )
+
+            val isCustom = baseGplDeployments.none { it.recordId == resolvedRecordId }
+            dao.upsertGplOverride(finalDeployment.toOverrideEntity(isCustom = isCustom))
+            val latest = dao.getAllGplOverridesOnce()
+            rebuildMergedIndex(latest)
+            Result.success(getDeploymentById(resolvedRecordId) ?: finalDeployment)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun createNewDeployment(
+        location: String,
+        setCodes: List<String>,
+        aniRecords: List<AniRecord>,
+        nx3720: String?,
+        nx3220: String?,
+        remarks: String?,
+        createdBy: String
+    ): Result<GplDeployment> = withContext(Dispatchers.IO) {
+        val cleanLoc = location.trim()
+        if (cleanLoc.isBlank()) {
+            return@withContext Result.failure(IllegalArgumentException("स्थान / थाना का नाम आवश्यक है"))
+        }
+        val nextSlNo = (activeGplDeployments.maxOfOrNull { it.slNo } ?: 0) + 1
+        val newRecord = GplDeployment(
+            slNo = nextSlNo,
+            pdfPage = "Admin Added",
+            location = cleanLoc,
+            stMobSetNX3720 = nx3720?.trim()?.takeIf { it.isNotBlank() },
+            antenna = AntennaInfo(),
+            powerSupply = null,
+            battery12V = null,
+            tMast = null,
+            giPole = null,
+            pneumaticMast = null,
+            hhSetNX3220 = nx3220?.trim()?.takeIf { it.isNotBlank() },
+            suBattsCharger = null,
+            paSystem = null,
+            remarks = remarks?.trim()?.takeIf { it.isNotBlank() },
+            equipmentCodes = setCodes,
+            aniRecords = aniRecords,
+            recordId = "custom_${System.currentTimeMillis()}",
+            isModified = true,
+            isCustomRecord = true
+        )
+        saveGplDeploymentEdit(newRecord, createdBy)
+    }
+
+    suspend fun resetGplRecordToDefault(recordId: String): Result<GplDeployment?> = withContext(Dispatchers.IO) {
+        try {
+            dao.deleteGplOverride(recordId)
+            val latest = dao.getAllGplOverridesOnce()
+            rebuildMergedIndex(latest)
+            Result.success(getDeploymentById(recordId))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // --- Admin Atomic Set Transfer ---
+    suspend fun transferWirelessSet(
+        sourceRecordId: String,
+        setCodeToMove: String,
+        transferMappedAni: Boolean,
+        destinationRecordId: String?, // null means create new destination station
+        newDestinationName: String?,
+        reason: String,
+        transferredBy: String
+    ): Result<SetTransferEntity> = withContext(Dispatchers.IO) {
+        try {
+            val cleanCode = setCodeToMove.trim().uppercase(Locale.ROOT)
+            if (cleanCode.isBlank()) {
+                return@withContext Result.failure(IllegalArgumentException("कृपया ट्रांसफर करने के लिए Set Number चुनें"))
+            }
+
+            val source = getDeploymentById(sourceRecordId)
+                ?: return@withContext Result.failure(IllegalArgumentException("स्रोत स्टेशन रिकॉर्ड नहीं मिला"))
+
+            val destination: GplDeployment = if (!destinationRecordId.isNullOrBlank()) {
+                if (destinationRecordId == sourceRecordId) {
+                    return@withContext Result.failure(IllegalArgumentException("स्रोत और गंतव्य स्थान एक ही नहीं हो सकते"))
+                }
+                getDeploymentById(destinationRecordId)
+                    ?: return@withContext Result.failure(IllegalArgumentException("गंतव्य स्टेशन रिकॉर्ड नहीं मिला"))
+            } else {
+                val locName = newDestinationName?.trim().orEmpty()
+                if (locName.isBlank()) {
+                    return@withContext Result.failure(IllegalArgumentException("कृपया गंतव्य स्थान चुनें या नया नाम दर्ज करें"))
+                }
+                val nextSlNo = (activeGplDeployments.maxOfOrNull { it.slNo } ?: 0) + 1
+                GplDeployment(
+                    slNo = nextSlNo,
+                    pdfPage = "Admin Transfer",
+                    location = locName,
+                    stMobSetNX3720 = null,
+                    antenna = AntennaInfo(),
+                    powerSupply = null,
+                    battery12V = null,
+                    tMast = null,
+                    giPole = null,
+                    pneumaticMast = null,
+                    hhSetNX3220 = null,
+                    suBattsCharger = null,
+                    paSystem = null,
+                    remarks = null,
+                    equipmentCodes = emptyList(),
+                    aniRecords = emptyList(),
+                    recordId = "custom_${System.currentTimeMillis()}",
+                    isModified = true,
+                    isCustomRecord = true
+                )
+            }
+
+            val now = System.currentTimeMillis()
+            val dateLabel = SimpleDateFormat("dd/MM/yyyy", Locale.ENGLISH).format(Date(now))
+            val sourceName = source.displayTitle
+            val destName = destination.displayTitle
+
+            // Remove set code from source
+            val updatedSourceCodes = source.equipmentCodes.filterNot { norm(it) == norm(cleanCode) }
+
+            // Find mapped ANI records (if user chose to move ANI along with the set)
+            val movingAniRecords = if (transferMappedAni) {
+                source.aniRecords.filter { rec ->
+                    !rec.setNumber.isNullOrBlank() && norm(rec.setNumber) == norm(cleanCode)
+                }
+            } else {
+                emptyList()
+            }
+            val remainingSourceAni = if (movingAniRecords.isNotEmpty()) {
+                source.aniRecords.filterNot { rec ->
+                    !rec.setNumber.isNullOrBlank() && norm(rec.setNumber) == norm(cleanCode)
+                }
+            } else {
+                source.aniRecords
+            }
+
+            // Add set code to destination (avoid duplicates)
+            val updatedDestCodes = (destination.equipmentCodes + cleanCode)
+                .map { it.trim().uppercase(Locale.ROOT) }
+                .distinctBy { norm(it) }
+
+            val relocatedAniRecords = movingAniRecords.map { rec ->
+                rec.copy(
+                    whereDeployed = destName,
+                    source = "Transferred $dateLabel"
+                )
+            }
+            val updatedDestAni = destination.aniRecords + relocatedAniRecords.filter { moving ->
+                destination.aniRecords.none { existing ->
+                    norm(existing.ani) == norm(moving.ani) && norm(existing.setNumber) == norm(moving.setNumber)
+                }
+            }
+
+            // Append concise audit remarks
+            val cleanReason = reason.trim()
+            val sourceNote = "Set $cleanCode → $destName ($dateLabel)" +
+                if (cleanReason.isNotBlank()) " [$cleanReason]" else ""
+            val destNote = "Set $cleanCode ← $sourceName ($dateLabel)" +
+                if (cleanReason.isNotBlank()) " [$cleanReason]" else ""
+
+            val updatedSource = source.copy(
+                equipmentCodes = updatedSourceCodes,
+                aniRecords = remainingSourceAni,
+                remarks = appendRemark(source.remarks, sourceNote),
+                isModified = true,
+                lastUpdatedBy = transferredBy,
+                lastUpdatedAt = now
+            )
+
+            val updatedDestination = destination.copy(
+                equipmentCodes = updatedDestCodes,
+                aniRecords = updatedDestAni,
+                remarks = appendRemark(destination.remarks, destNote),
+                isModified = true,
+                lastUpdatedBy = transferredBy,
+                lastUpdatedAt = now
+            )
+
+            val aniSummary = movingAniRecords.mapNotNull { it.ani }.joinToString(", ").takeIf { it.isNotBlank() }
+
+            val transferEntity = SetTransferEntity(
+                setCode = cleanCode,
+                aniNumber = aniSummary,
+                fromRecordId = source.recordId,
+                fromLocation = sourceName,
+                toRecordId = destination.recordId,
+                toLocation = destName,
+                reason = cleanReason.ifBlank { "Admin Set Transfer" },
+                transferredBy = transferredBy,
+                timestamp = now
+            )
+
+            val sourceIsCustom = baseGplDeployments.none { it.recordId == source.recordId }
+            val destIsCustom = baseGplDeployments.none { it.recordId == destination.recordId }
+
+            dao.performAtomicSetTransfer(
+                updatedSource = updatedSource.toOverrideEntity(isCustom = sourceIsCustom),
+                updatedDestination = updatedDestination.toOverrideEntity(isCustom = destIsCustom),
+                transferRecord = transferEntity
+            )
+
+            val latest = dao.getAllGplOverridesOnce()
+            rebuildMergedIndex(latest)
+            Result.success(transferEntity)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    fun buildTransferReportText(transfers: List<SetTransferEntity>): String {
+        val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.ENGLISH)
+        return buildString {
+            append("जनपद हाथरस पुलिस दूरसंचार — GPL सेट ट्रांसफर रिपोर्ट\n")
+            append("कुल ट्रांसफर: ${transfers.size}\n")
+            append("----------------------------------------\n")
+            transfers.forEachIndexed { idx, t ->
+                append("${idx + 1}. Set: ${t.setCode}")
+                if (!t.aniNumber.isNullOrBlank()) append(" (ANI: ${t.aniNumber})")
+                append("\n")
+                append("   कहाँ से: ${t.fromLocation}\n")
+                append("   कहाँ को: ${t.toLocation}\n")
+                append("   कारण/आदेश: ${t.reason}\n")
+                append("   द्वारा: ${t.transferredBy} • ${sdf.format(Date(t.timestamp))}\n\n")
+            }
+        }
+    }
+
     fun searchDeployments(query: String, mode: SearchMode, category: FilterCategory): List<GplDeployment> {
         val q = norm(query)
+        val deployments = activeGplDeployments
 
         val rawMatches = if (q.isBlank()) {
             if (category == FilterCategory.ALL) {
-                // If query is blank and category is ALL, show top default/featured deployments
-                gplDeployments.take(30)
+                deployments.take(30)
             } else {
-                gplDeployments
+                deployments
             }
         } else {
-            val primary = gplDeployments.filter { row ->
+            val primary = deployments.filter { row ->
                 when (mode) {
                     SearchMode.SET -> row.equipmentCodes.any { norm(it).contains(q) }
                     SearchMode.ANI -> row.aniRecords.any { norm(it.ani ?: "").contains(q) }
@@ -233,7 +581,7 @@ class PoliceRepository(
             val aniOnly = if (mode == SearchMode.ANI || mode == SearchMode.ALL) {
                 val linkedKeys = primary.map { "${it.slNo}|${it.pdfPage}" }.toSet()
                 val list = mutableListOf<GplDeployment>()
-                for (a in allAni) {
+                for (a in baseAniList) {
                     val aniMatch = norm(a.ani ?: "").contains(q)
                     val setMatch = norm(a.setNumber ?: "").contains(q)
                     if (!aniMatch && !setMatch) continue
@@ -259,7 +607,8 @@ class PoliceRepository(
                             remarks = null,
                             equipmentCodes = listOfNotNull(a.setNumber),
                             aniRecords = listOf(a),
-                            aniOnly = true
+                            aniOnly = true,
+                            recordId = "ani_only_${a.slNo}_${a.ani ?: ""}"
                         )
                     )
                 }
@@ -357,7 +706,7 @@ class PoliceRepository(
             DirectoryContact("Child Helpline", "Child Protection Services", "1098", "Emergency Helplines", true, "🧒"),
             DirectoryContact("Fire Service", "Uttar Pradesh Fire Service", "101", "Emergency Helplines", true, "🚒"),
             DirectoryContact("Ambulance", "UP Medical Emergency Service", "108", "Emergency Helplines", true, "🚑"),
-            
+
             DirectoryContact("Hathras Police Control Room", "District Telecommunication & Wireless Dispatch", "05662-232100", "Control Room", false, "📻"),
             DirectoryContact("Control Room In-charge", "Wireless Communication In-charge Hathras", "9454403756", "Control Room", false, "📡"),
             DirectoryContact("SP Hathras (CUG)", "Superintendent of Police Hathras", "9454400275", "Senior Officers", false, "⭐"),
@@ -365,7 +714,7 @@ class PoliceRepository(
             DirectoryContact("CO City Hathras", "Circle Officer City (Kotwali / Hathras Gate)", "9454401344", "Senior Officers", false, "👮"),
             DirectoryContact("CO Sadabad", "Circle Officer Sadabad / Sahpau / Chandpa", "9454401345", "Senior Officers", false, "👮"),
             DirectoryContact("CO Sikandra Rao", "Circle Officer Sikandra Rao / Hasayan", "9454401346", "Senior Officers", false, "👮"),
-            
+
             DirectoryContact("Kotwali Hathras", "Police Station Kotwali City", "9454403741", "Thana", false, "🏢"),
             DirectoryContact("Thana Hathras Gate", "Police Station Hathras Gate", "9454403742", "Thana", false, "🏢"),
             DirectoryContact("Thana Sasni", "Police Station Sasni", "9454403743", "Thana", false, "🏢"),
@@ -398,6 +747,123 @@ class PoliceRepository(
             RadioCodeItem("10-8", "In service / Available for calls on air", "ड्यूटी पर सक्रिय / वायरलेस पर उपलब्ध", "Ten-Code"),
             RadioCodeItem("10-20", "Present Location of unit/vehicle", "वर्तमान स्थान / लोकेशन पूछी या बताई जा रही है", "Ten-Code"),
             RadioCodeItem("10-33", "Emergency traffic only — clear frequency", "आपातकालीन वायरलेस संदेश — केवल आवश्यक बात करें", "Ten-Code")
+        )
+    }
+
+    private fun appendRemark(existing: String?, note: String): String {
+        val base = existing?.trim().orEmpty()
+        return if (base.isBlank()) note else "$base | $note"
+    }
+
+    private fun GplDeployment.toOverrideEntity(isCustom: Boolean): GplOverrideEntity {
+        val eqJson = JSONArray().apply {
+            equipmentCodes.forEach { put(it) }
+        }.toString()
+
+        val aniJson = JSONArray().apply {
+            aniRecords.forEach { rec ->
+                put(
+                    JSONObject().apply {
+                        put("slNo", rec.slNo)
+                        if (rec.setNumber != null) put("setNumber", rec.setNumber)
+                        if (rec.ani != null) put("ani", rec.ani)
+                        if (rec.whereDeployed != null) put("whereDeployed", rec.whereDeployed)
+                        if (rec.pdfPage != null) put("pdfPage", rec.pdfPage)
+                        if (rec.source != null) put("source", rec.source)
+                    }
+                )
+            }
+        }.toString()
+
+        return GplOverrideEntity(
+            recordId = recordId,
+            slNo = slNo,
+            pdfPage = pdfPage,
+            location = location,
+            stMobSetNX3720 = stMobSetNX3720,
+            zeroDbGp = antenna.zeroDbGp,
+            threeDbGp = antenna.threeDbGp,
+            zeroDbMagnetic = antenna.zeroDbMagnetic,
+            whipAntenna = antenna.whipAntenna,
+            powerSupply = powerSupply,
+            battery12V = battery12V,
+            tMast = tMast,
+            giPole = giPole,
+            pneumaticMast = pneumaticMast,
+            hhSetNX3220 = hhSetNX3220,
+            suBattsCharger = suBattsCharger,
+            paSystem = paSystem,
+            remarks = remarks,
+            equipmentCodesJson = eqJson,
+            aniRecordsJson = aniJson,
+            distanceFromDcr = distanceFromDcr,
+            antennaHeightFeet = antennaHeightFeet,
+            isCustomRecord = isCustom,
+            updatedBy = lastUpdatedBy ?: "",
+            updatedAt = lastUpdatedAt ?: System.currentTimeMillis()
+        )
+    }
+
+    private fun GplOverrideEntity.toDeployment(): GplDeployment {
+        val codes = mutableListOf<String>()
+        try {
+            val arr = JSONArray(equipmentCodesJson)
+            for (i in 0 until arr.length()) {
+                val c = arr.optString(i, "").trim()
+                if (c.isNotBlank()) codes.add(c)
+            }
+        } catch (_: Exception) {
+        }
+
+        val anis = mutableListOf<AniRecord>()
+        try {
+            val arr = JSONArray(aniRecordsJson)
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                anis.add(
+                    AniRecord(
+                        slNo = obj.optInt("slNo", i + 1),
+                        setNumber = obj.optString("setNumber", "").takeIf { it.isNotBlank() && it != "null" },
+                        ani = obj.optString("ani", "").takeIf { it.isNotBlank() && it != "null" },
+                        whereDeployed = obj.optString("whereDeployed", "").takeIf { it.isNotBlank() && it != "null" },
+                        pdfPage = obj.optInt("pdfPage", 0).takeIf { it > 0 },
+                        source = obj.optString("source", "").takeIf { it.isNotBlank() && it != "null" }
+                    )
+                )
+            }
+        } catch (_: Exception) {
+        }
+
+        return GplDeployment(
+            slNo = slNo,
+            pdfPage = pdfPage,
+            location = location,
+            stMobSetNX3720 = stMobSetNX3720,
+            antenna = AntennaInfo(
+                zeroDbGp = zeroDbGp,
+                threeDbGp = threeDbGp,
+                zeroDbMagnetic = zeroDbMagnetic,
+                whipAntenna = whipAntenna
+            ),
+            powerSupply = powerSupply,
+            battery12V = battery12V,
+            tMast = tMast,
+            giPole = giPole,
+            pneumaticMast = pneumaticMast,
+            hhSetNX3220 = hhSetNX3220,
+            suBattsCharger = suBattsCharger,
+            paSystem = paSystem,
+            remarks = remarks,
+            equipmentCodes = codes,
+            aniRecords = anis,
+            aniOnly = false,
+            distanceFromDcr = distanceFromDcr,
+            antennaHeightFeet = antennaHeightFeet,
+            recordId = recordId,
+            isModified = true,
+            isCustomRecord = isCustomRecord,
+            lastUpdatedBy = updatedBy.takeIf { it.isNotBlank() },
+            lastUpdatedAt = updatedAt
         )
     }
 

@@ -62,85 +62,86 @@ fun RadioGuideScreen(
     var selectedSection by remember { mutableIntStateOf(0) }
     val sections = listOf("Hardware & Sets", "Ten-Codes", "Radio Etiquette", "Phonetics")
 
-    Column(
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .testTag("radio_guide_screen")
+            .testTag("radio_guide_screen"),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Guide Header
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(PoliceNavy900, PoliceNavy800)
+        item(key = "guide_header") {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(PoliceNavy900, PoliceNavy800)
+                        )
                     )
-                )
-                .statusBarsPadding()
-                .padding(16.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(PoliceGold.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MenuBook,
-                        contentDescription = null,
-                        tint = PoliceGold,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = "📖 Radio Manual & Protocols",
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = "Kenwood NX3720 / NX3220 Specs, Codes & Discipline",
-                        fontSize = 12.sp,
-                        color = PoliceBlue100.copy(alpha = 0.85f)
-                    )
+                    .statusBarsPadding()
+                    .padding(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(PoliceGold.copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MenuBook,
+                            contentDescription = null,
+                            tint = PoliceGold,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "📖 Radio Manual & Protocols",
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "Kenwood NX3720 / NX3220 Specs, Codes & Discipline",
+                            fontSize = 12.sp,
+                            color = PoliceBlue100.copy(alpha = 0.85f)
+                        )
+                    }
                 }
             }
         }
 
         // Section Tabs
-        TabRow(
-            selectedTabIndex = selectedSection,
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = PoliceBlue700
-        ) {
-            sections.forEachIndexed { index, title ->
-                Tab(
-                    selected = selectedSection == index,
-                    onClick = { selectedSection = index },
-                    text = {
-                        Text(
-                            text = title,
-                            fontSize = 11.sp,
-                            fontWeight = if (selectedSection == index) FontWeight.Bold else FontWeight.Normal
-                        )
-                    }
-                )
+        item(key = "guide_tabs") {
+            TabRow(
+                selectedTabIndex = selectedSection,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = PoliceBlue700
+            ) {
+                sections.forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedSection == index,
+                        onClick = { selectedSection = index },
+                        text = {
+                            Text(
+                                text = title,
+                                fontSize = 11.sp,
+                                fontWeight = if (selectedSection == index) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    )
+                }
             }
         }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            when (selectedSection) {
-                0 -> {
-                    // Hardware & Sets
-                    item {
+        when (selectedSection) {
+            0 -> {
+                item {
+                    Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                         HardwareCard(
                             title = "KENWOOD NX-3720",
                             subtitle = "VHF/UHF Digital & FM Analog Mobile / Base Transceiver",
@@ -154,8 +155,10 @@ fun RadioGuideScreen(
                             )
                         )
                     }
+                }
 
-                    item {
+                item {
+                    Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                         HardwareCard(
                             title = "KENWOOD NX-3220",
                             subtitle = "VHF/UHF Multi-Protocol Handheld Walkie-Talkie Set",
@@ -169,8 +172,10 @@ fun RadioGuideScreen(
                             )
                         )
                     }
+                }
 
-                    item {
+                item {
+                    Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                         HardwareCard(
                             title = "ANTENNA & MAST DEPLOYMENT",
                             subtitle = "Ground Plane, Vehicle Mounts & Pneumatic Towers",
@@ -185,23 +190,27 @@ fun RadioGuideScreen(
                         )
                     }
                 }
+            }
 
-                1 -> {
-                    // Ten-Codes
-                    val codes = radioGuideItems.filter { it.category == "Ten-Code" }
-                    items(codes) { codeItem ->
+            1 -> {
+                val codes = radioGuideItems.filter { it.category == "Ten-Code" }
+                items(codes) { codeItem ->
+                    Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                         RadioCodeCard(codeItem)
                     }
                 }
+            }
 
-                2 -> {
-                    // Radio Etiquette & Procedures
-                    val procedures = radioGuideItems.filter { it.category == "Procedure" || it.category == "Protocol" }
-                    items(procedures) { procItem ->
+            2 -> {
+                val procedures = radioGuideItems.filter { it.category == "Procedure" || it.category == "Protocol" }
+                items(procedures) { procItem ->
+                    Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                         RadioCodeCard(procItem)
                     }
+                }
 
-                    item {
+                item {
+                    Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                         Card(
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -228,10 +237,11 @@ fun RadioGuideScreen(
                         }
                     }
                 }
+            }
 
-                3 -> {
-                    // Phonetic Alphabet
-                    item {
+            3 -> {
+                item {
+                    Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                         Card(
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

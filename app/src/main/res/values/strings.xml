@@ -12,8 +12,66 @@
     <string name="entries_stat">Deployment Entries</string>
     <string name="codes_stat">Set/Equipment Codes</string>
     <string name="matches_stat">Current Matches</string>
+    <string name="tab_dashboard">डैशबोर्ड</string>
     <string name="tab_search">Lookup</string>
     <string name="tab_directory">Directory</string>
     <string name="tab_bookmarks">Saved</string>
     <string name="tab_guide">Radio Guide</string>
+
+    <!-- Control Room Dashboard Strings -->
+    <string name="dashboard_header_title">जनपद हाथरस — नियंत्रण कक्ष डैशबोर्ड</string>
+    <string name="dashboard_header_subtitle">जिला नियंत्रण कक्ष • एकीकृत संचालन प्रणाली</string>
+    <string name="dashboard_section_modules">संचालन मॉड्यूल</string>
+    <string name="dashboard_open_button">खोलें</string>
+    <string name="dashboard_back_button">← डैशबोर्ड</string>
+    <string name="dashboard_back_cd">डैशबोर्ड पर वापस जाएँ</string>
+    <string name="dashboard_refresh_cd">स्थिति ताज़ा करें</string>
+    <string name="dashboard_summary_active">सक्रिय घटनाएँ</string>
+    <string name="dashboard_summary_delayed">देरी वाली घटनाएँ</string>
+    <string name="dashboard_summary_today">आज की कुल घटनाएँ</string>
+    <string name="dashboard_alert_chip_format">सक्रिय अलर्ट: %1$d</string>
+    <string name="dashboard_status_normal">सभी स्थिति सामान्य</string>
+    <string name="dashboard_auto_refresh_note">स्वतः अद्यतन: प्रत्येक 30 सेकंड</string>
+    <string name="dashboard_footer_prefix">अद्यतन समय:</string>
+    <string name="module_loading">मॉड्यूल लोड हो रहा है…</string>
+    <string name="dialog_ok">ठीक है</string>
+    <string name="dialog_cancel">रद्द करें</string>
+
+    <!-- Governance Portal UI Strings -->
+    <string name="portal_banner_title">District Level Police Governance Portal</string>
+    <string name="portal_banner_subtitle">GPL - HATHRAS</string>
+    <string name="portal_brand_top">UP Police</string>
+    <string name="portal_brand_gpl">GPL</string>
+    <string name="portal_brand_hathras">HATHRAS</string>
+    <string name="portal_motto_hindi">सुरक्षा • सेवा • समर्पण</string>
+    <string name="portal_emblem_top">उत्तर प्रदेश पुलिस दूरसंचार</string>
+    <string name="portal_emblem_bottom">गति  •  सुरक्षा  •  सेवा</string>
+    <string name="portal_hub_gpl">GPL HATHRAS</string>
+    <string name="portal_hub_verification">Physical\nVerification</string>
+    <string name="portal_hub_breakdown">Breakdown\nRegistration</string>
+    <string name="portal_hub_emergency">Emergency\nCheck List</string>
+    <string name="portal_nav_dashboard">Dashboard</string>
+    <string name="portal_nav_gpl">GPL Hathras</string>
+    <string name="portal_nav_verification">Physical Verification</string>
+    <string name="portal_nav_breakdown">Breakdown Registration</string>
+    <string name="portal_nav_emergency">Emergency Check List</string>
+    <string name="portal_nav_reports">Reports</string>
+    <string name="portal_nav_notifications">Notifications</string>
+    <string name="portal_nav_saved">Saved Records</string>
+    <string name="portal_nav_settings">Settings</string>
+    <string name="portal_nav_help">Help &amp; Support</string>
+    <string name="portal_nav_admin">Admin Panel</string>
+    <string name="portal_nav_logout">Logout</string>
+    <string name="portal_stat_gpl">GPL Sets</string>
+    <string name="portal_stat_verified">Verified</string>
+    <string name="portal_stat_breakdown">Breakdown</string>
+    <string name="portal_stat_pending">Pending</string>
+    <string name="portal_footer_location">Uttar Pradesh Police | Hathras</string>
+    <string name="portal_duty_line1">Duty First...</string>
+    <string name="portal_duty_line2">Always...</string>
+    <string name="portal_menu_cd">मेनू खोलें</string>
+    <string name="portal_rotate_cd">लैंडस्केप / पोर्ट्रेट बदलें</string>
+    <string name="portal_orientation_auto">ऑटो रोटेट (Auto)</string>
+    <string name="portal_orientation_landscape">लैंडस्केप मोड (Landscape)</string>
+    <string name="portal_orientation_portrait">पोर्ट्रेट मोड (Portrait)</string>
 </resources>

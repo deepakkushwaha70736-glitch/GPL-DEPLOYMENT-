@@ -81,104 +81,104 @@ fun BookmarksScreen(
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
 
-    Column(
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .testTag("bookmarks_screen")
+            .testTag("bookmarks_screen"),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Bookmarks Header
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(PoliceNavy900, PoliceNavy800)
+        item(key = "bookmarks_header") {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(PoliceNavy900, PoliceNavy800)
+                        )
                     )
-                )
-                .statusBarsPadding()
-                .padding(16.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(PoliceGold.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Bookmark,
-                        contentDescription = null,
-                        tint = PoliceGold,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = "⭐ Saved Sets & Stations",
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = "${bookmarks.size} Bookmarked item${if (bookmarks.size == 1) "" else "s"} with custom duty notes",
-                        fontSize = 12.sp,
-                        color = PoliceBlue100.copy(alpha = 0.85f)
-                    )
+                    .statusBarsPadding()
+                    .padding(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(PoliceGold.copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Bookmark,
+                            contentDescription = null,
+                            tint = PoliceGold,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "⭐ Saved Sets & Stations",
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "${bookmarks.size} Bookmarked item${if (bookmarks.size == 1) "" else "s"} with custom duty notes",
+                            fontSize = 12.sp,
+                            color = PoliceBlue100.copy(alpha = 0.85f)
+                        )
+                    }
                 }
             }
         }
 
         if (bookmarks.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+            item(key = "bookmarks_empty") {
+                Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(24.dp)
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.BookmarkRemove,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                        modifier = Modifier.size(52.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "कोई Saved Entry नहीं है",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Lookup टैब में किसी भी Set या थाना के कार्ड पर Bookmark (⭐) बटन दबाकर सेव करें। आप प्रत्येक सेट पर व्यक्तिगत ड्यूटी नोट्स भी लिख सकते हैं।",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 18.sp
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surface)
+                            .padding(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.BookmarkRemove,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.size(52.dp)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "कोई Saved Entry नहीं है",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Lookup टैब में किसी भी Set या थाना के कार्ड पर Bookmark (⭐) बटन दबाकर सेव करें। आप प्रत्येक सेट पर व्यक्तिगत ड्यूटी नोट्स भी लिख सकते हैं।",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 18.sp
+                        )
+                    }
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("bookmarks_list"),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(
-                    items = bookmarks,
-                    key = { it.recordKey }
-                ) { bookmark ->
+            items(
+                items = bookmarks,
+                key = { it.recordKey }
+            ) { bookmark ->
+                Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                     BookmarkItemCard(
                         bookmark = bookmark,
                         onEditNote = { onOpenNoteDialog(bookmark) },

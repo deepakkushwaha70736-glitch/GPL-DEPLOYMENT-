@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UP Police | Breakdown Management System</title>
+<style>
+:root{--navy:#102b63;--blue:#1769aa;--red:#c93645;--gold:#f2b84b;--ink:#18304f;--pale:#eef6ff;--line:#c6d7e9}*{box-sizing:border-box}body{margin:0;padding:18px;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#dcecff,#fff2e8 48%,#e7f7f1);color:var(--ink)}.app{max-width:1180px;margin:auto;background:#ffffffed;border:2px solid #17477f;border-radius:18px;box-shadow:0 16px 45px #16365b25;overflow:hidden;position:relative}.app:before{content:"";position:absolute;inset:0;background:var(--wm,url('https://upload.wikimedia.org/wikipedia/commons/e/e2/Logo_of_Uttar_Pradesh_Police.png')) no-repeat center 42%;background-size:min(42%,420px);opacity:.045;pointer-events:none;z-index:0}header{position:relative;z-index:1;text-align:center;padding:20px 20px 18px 100px;background:linear-gradient(110deg,#102b63,#1769aa 65%,#c52d3c);color:white;border-bottom:5px solid var(--gold)}.logo{cursor:pointer;position:absolute;left:20px;top:13px;width:68px;height:78px;object-fit:contain}header .top{font-size:12px;letter-spacing:2px;font-weight:700}h1{margin:7px 0 4px;font-size:26px}header p{margin:0;font-size:12px}.content{position:relative;z-index:1;padding:20px}.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{padding:14px;border-radius:12px;background:linear-gradient(135deg,#eaf3ff,#fff);border:1px solid var(--line)}.stat small{display:block;font-weight:800;color:#58718e;font-size:11px}.stat strong{display:block;font-size:25px;color:var(--navy);margin-top:5px}.section{background:linear-gradient(90deg,#e7f1ff,#fff1ed);border-left:5px solid var(--red);padding:10px 13px;border-radius:7px;font-weight:800;color:#163e70;letter-spacing:.6px;font-size:13px;margin:14px 0}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.field{display:flex;flex-direction:column;gap:6px}.wide{grid-column:1/-1}label{font-size:11px;font-weight:800;color:#17477f;letter-spacing:.5px}input,select,textarea{width:100%;border:1.5px solid #b7cce3;border-radius:9px;padding:11px 12px;font-size:14px;color:#142d4d;background:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:#1769aa;box-shadow:0 0 0 3px #1769aa1c}input:not([type=date]):not([type=file]),textarea{text-transform:uppercase}textarea{min-height:125px;resize:vertical;line-height:1.5}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:800;letter-spacing:.3px;cursor:pointer;color:white;background:linear-gradient(110deg,#17477f,#2382c8)}.btn.red{background:linear-gradient(110deg,#c52d3c,#ed6a4f)}.btn.gold{background:linear-gradient(110deg,#bd8116,#e6aa36);color:#201600}.btn.light{background:#e6eef8;color:#17477f}.panel{background:linear-gradient(110deg,#eef6ff,#fff8f0);border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}.status{font-size:12px;font-weight:800;color:#17613d;margin-bottom:8px}.searchrow{display:grid;grid-template-columns:1fr 180px;gap:10px}.tablewrap{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:650px;background:white}th,td{border:1px solid #d5e1ee;padding:9px;text-align:left;font-size:12px}th{background:#e8f1fc;color:#17477f}.mini{padding:6px 9px;font-size:11px;margin:2px}.preview{max-width:220px;max-height:140px;display:none;margin-top:8px;border:1px solid var(--line);border-radius:8px}.signbox{border:1px dashed #9db5d0;border-radius:10px;background:white;padding:8px}.signbox canvas{width:100%;height:110px;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#fff;border:1px solid #edf1f6;border-radius:6px}.sign-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.hint{font-size:10px;color:#637b95;margin-top:4px}.footer{background:#f0f5fb;border-top:1px solid #d6e2ef;text-align:center;padding:12px;font-size:10px;color:#60748c}.hidden{display:none!important}.badge{display:inline-block;border-radius:20px;padding:4px 8px;background:#fff0d5;color:#805400;font-weight:800;font-size:10px}.good{background:#dff5e8;color:#17613d}@media(max-width:680px){body{padding:7px}.app{border-radius:12px}header{padding:15px 10px 14px 76px}h1{font-size:19px}.logo{left:10px;top:12px;width:55px;height:62px}.content{padding:12px}.dashboard{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.wide{grid-column:1}.searchrow{grid-template-columns:1fr}}@media print{body{padding:0;background:white}.sign-actions,.hint{display:none!important}.app{border:0;box-shadow:none;border-radius:0}.app:before{opacity:.06}header,.section,.stat,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print,.dashboard,.panel.searchpanel,.toolbar,.footer{display:none!important}.content{padding:8mm}.formgrid{gap:8px}input,select,textarea{border:1px solid #888;background:transparent;padding:7px}textarea{min-height:90px}.preview{display:block!important;max-height:100px}}
+
+/* ===== ENHANCED LOOK ===== */
+body{background:radial-gradient(circle at 10% 0%,#cfe4ff 0,transparent 45%),radial-gradient(circle at 100% 20%,#ffe3d6 0,transparent 40%),linear-gradient(135deg,#e6f1ff,#fff7ef 50%,#e3f6ee);min-height:100vh}
+.app{border:0;border-radius:22px;box-shadow:0 25px 70px #102b6340,0 0 0 1px #17477f33}
+header{background:linear-gradient(115deg,#0b2150,#1769aa 60%,#c52d3c);border-bottom:0;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#f2b84b,#ffe08a,#f2b84b)}
+header:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff22 50%,transparent 60%);transform:translateX(-100%);animation:shine 6s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.logo{filter:drop-shadow(0 4px 8px #0006)}
+header .top{color:var(--gold);text-shadow:0 1px 3px #0006}
+h1{text-shadow:0 2px 6px #0005}
+.stat{position:relative;overflow:hidden;border:0;box-shadow:0 6px 18px #17477f1f;transition:transform .2s,box-shadow .2s;background:linear-gradient(135deg,#fff,#e9f2ff)}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--blue),var(--red))}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 26px #17477f33}
+.stat strong{font-size:30px}
+.section{box-shadow:0 2px 8px #17477f14;border-left-width:6px}
+input,select,textarea{transition:border-color .2s,box-shadow .2s,background .2s;background:#fbfdff}
+input:hover,select:hover,textarea:hover{border-color:#7fa6cf}
+input:focus,select:focus,textarea:focus{background:#fff;box-shadow:0 0 0 4px #1769aa22}
+.btn{transition:transform .15s,box-shadow .2s,filter .2s;box-shadow:0 4px 12px #17477f33}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:scale(.96)}
+.btn.light{box-shadow:none;border:1px solid #c6d7e9}
+.panel{box-shadow:0 6px 20px #17477f14}
+.status{background:#e6f7ee;padding:8px 12px;border-radius:8px;border-left:4px solid #1c8a55}
+tbody tr:hover{background:#f1f7ff}
+/* ===== SMOOTH SIGNATURE PAD ===== */
+.signbox{position:relative;background:linear-gradient(#fff,#f7faff);border:2px dashed #8fb0d3;border-radius:14px;padding:10px;transition:border-color .25s,box-shadow .25s}
+.signbox:focus-within,.signbox.active{border-color:#1769aa;box-shadow:0 0 0 4px #1769aa18}
+.signbox canvas{height:150px;touch-action:none!important;cursor:crosshair;border:1px solid #e1eaf4;border-radius:10px;background:#fff;-webkit-touch-callout:none;
+ background-image:linear-gradient(transparent 118px,#c6d7e9 118px,#c6d7e9 119px,transparent 119px)}
+.signbox:before{content:"✕";position:absolute;left:22px;top:104px;color:#aac0d8;font-size:16px;z-index:2;pointer-events:none}
+.signbox.locked{border:2px solid #1c8a55;background:linear-gradient(#f2fbf6,#fff)}
+.signbox.locked canvas{pointer-events:none;cursor:default;background-color:#fbfffd}
+.signbox.locked:after{content:"✔ SIGNATURE SAVED";position:absolute;right:16px;top:16px;background:#1c8a55;color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;letter-spacing:.5px;box-shadow:0 3px 8px #1c8a5555;animation:pop .3s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.btn.green{background:linear-gradient(110deg,#157a4a,#2cb673)}
+.btn.mini{padding:9px 12px;font-size:11px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#102b63;color:#fff;padding:12px 20px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:.4px;box-shadow:0 10px 30px #0006;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:92vw;text-align:center;border:2px solid var(--gold)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media print{.signbox{border:1px solid #888;background:#fff}.signbox:before,.signbox:after{display:none!important}.signbox canvas{background-image:none}.toast{display:none}}
+</style>
+</head>
+<body><main class="app">
+<header><img class="logo" id="logoImg" src="https://upload.wikimedia.org/wikipedia/commons/e/e2/Logo_of_Uttar_Pradesh_Police.png" alt="UP Police emblem" title="Tap to change logo" onclick="$('logoFile').click()"><input id="logoFile" type="file" accept="image/*" class="hidden"><div class="top">UTTAR PRADESH POLICE</div><h1>EQUIPMENT BREAKDOWN MANAGEMENT SYSTEM</h1><p>BREAKDOWN DETAILS • MAINTENANCE RECORD • REPORT REGISTER</p></header>
+<div class="content">
+<section class="dashboard no-print"><div class="stat"><small>TOTAL REPORTS</small><strong id="totalCount">0</strong></div><div class="stat"><small>PTF DATE ENTERED</small><strong id="ptfCount">0</strong></div><div class="stat"><small>PENDING PTF</small><strong id="pendingCount">0</strong></div><div class="stat"><small>THIS MONTH</small><strong id="monthCount">0</strong></div></section>
+<div class="section">01 &nbsp; JOB &amp; STATION DETAILS</div>
+<form id="reportForm" autocomplete="on"><div class="formgrid">
+<div class="field"><label for="job">JOB NO. (AUTO GENERATED)</label><input id="job" placeholder="AUTO GENERATED JOB NUMBER" required></div>
+<div class="field"><label for="station">NAME OF STN.</label><input id="station" placeholder="ENTER NAME OF STATION"></div>
+<div class="field wide"><label for="equipment">TYPE OF EQUIPMENT</label><input id="equipment" placeholder="ENTER TYPE / NAME OF EQUIPMENT"></div>
+<div class="section wide">02 &nbsp; BREAKDOWN &amp; TECHNICIAN DETAILS</div>
+<div class="field"><label for="bd">DATE OF BREAKDOWN</label><input id="bd" type="date"></div>
+<div class="field"><label for="ptf">DATE OF PTF</label><input id="ptf" type="date"></div>
+<div class="field"><label for="technician">NAME OF TECHNICIAN</label><input id="technician" placeholder="ENTER TECHNICIAN NAME"></div>
+<div class="field"><label for="sp">S/P CONSUMED</label><input id="sp" placeholder="ENTER S/P CONSUMED"></div>
+<div class="section wide">03 &nbsp; WORK &amp; EQUIPMENT CONDITION</div>
+<div class="field wide"><label for="work">WORK DONE</label><textarea id="work" placeholder="DESCRIBE THE WORK CARRIED OUT IN DETAIL..."></textarea></div>
+<div class="field"><label for="condition">CONDITION (PTF/BLR)</label><select id="condition"><option value="">SELECT CONDITION</option><option>PTF</option><option>BLR</option><option>UNDER OBSERVATION</option><option>AWAITING PARTS</option></select></div>
+<div class="field"><label for="rks">RKS</label><input id="rks" placeholder="ENTER RKS"></div>
+<div class="section wide">04 &nbsp; PHOTO &amp; VERIFICATION</div>
+<div class="field wide"><label for="photo">EQUIPMENT / BREAKDOWN PHOTO (OPTIONAL)</label><input id="photo" type="file" accept="image/*"><img id="photoPreview" class="preview" alt="Equipment photo"><div class="hint">PHOTO IS RESIZED BEFORE SAVING TO HELP REDUCE STORAGE.</div></div>
+<div class="field"><label for="techSignName">TECHNICIAN NAME / SIGNATURE</label><input id="techSignName" placeholder="ENTER TECHNICIAN NAME"></div>
+<div class="field"><label for="officerSignName">VERIFYING OFFICER NAME / SIGNATURE</label><input id="officerSignName" placeholder="ENTER OFFICER NAME"></div>
+<div class="field"><label>TECHNICIAN SIGNATURE</label><div class="signbox"><canvas id="techSign" width="1400" height="360" aria-label="Technician signature pad"></canvas><div class="sign-actions no-print"><button type="button" class="btn green mini" id="techSignSave" onclick="toggleSign('techSign')">💾 SAVE SIGNATURE</button><button type="button" class="btn light mini" onclick="clearSignature('techSign')">RESET / REMOVE</button><button type="button" class="btn mini" onclick="document.getElementById('techSignUpload').click()">TAKE PHOTO / UPLOAD</button><input id="techSignUpload" class="hidden" type="file" accept="image/*" capture="environment" onchange="uploadSignature(event,'techSign')"></div><div class="hint">SIGN WITH FINGER OR STYLUS, THEN TAP “SAVE SIGNATURE”. SAVED SIGNATURE IS LOCKED SO IT CANNOT BE SPOILED BY TOUCH.</div></div></div>
+<div class="field"><label>VERIFYING OFFICER SIGNATURE</label><div class="signbox"><canvas id="officerSign" width="1400" height="360" aria-label="Verifying officer signature pad"></canvas><div class="sign-actions no-print"><button type="button" class="btn green mini" id="officerSignSave" onclick="toggleSign('officerSign')">💾 SAVE SIGNATURE</button><button type="button" class="btn light mini" onclick="clearSignature('officerSign')">RESET / REMOVE</button><button type="button" class="btn mini" onclick="document.getElementById('officerSignUpload').click()">TAKE PHOTO / UPLOAD</button><input id="officerSignUpload" class="hidden" type="file" accept="image/*" capture="environment" onchange="uploadSignature(event,'officerSign')"></div><div class="hint">SIGN WITH FINGER OR STYLUS, THEN TAP “SAVE SIGNATURE”. SAVED SIGNATURE IS LOCKED SO IT CANNOT BE SPOILED BY TOUCH.</div></div></div>
+</div></form>
+<div class="panel no-print"><div class="status" id="saveStatus">AUTOSAVE READY — DRAFT IS SAVED IN THIS BROWSER.</div><div class="toolbar"><button class="btn" type="button" onclick="saveReport()">SAVE REPORT</button><button class="btn" type="button" onclick="window.print()">PRINT / SAVE AS PDF</button><button class="btn red" type="button" onclick="newReport()">NEW REPORT</button><button class="btn light" type="button" onclick="exportCSV()">EXPORT EXCEL (CSV)</button><button class="btn light" type="button" onclick="backupJSON()">BACKUP ALL DATA</button><button class="btn light" type="button" onclick="document.getElementById('restoreFile').click()">RESTORE BACKUP</button><input id="restoreFile" type="file" accept="application/json,.json" class="hidden"></div><div class="hint">DATA IS STORED LOCALLY IN THIS BROWSER. USE BACKUP ALL DATA REGULARLY. CSV FILE OPENS IN EXCEL.</div></div>
+<div class="panel searchpanel no-print"><div class="section" style="margin-top:0">05 &nbsp; SEARCH &amp; SAVED REPORT REGISTER</div><div class="searchrow"><input id="searchBox" placeholder="SEARCH JOB NO. / STATION / EQUIPMENT / TECHNICIAN"><select id="filterStatus"><option value="ALL">ALL REPORTS</option><option value="PENDING">PENDING PTF</option><option value="PTF">PTF DATE ENTERED</option></select></div><div class="tablewrap"><table><thead><tr><th>JOB NO.</th><th>STATION</th><th>EQUIPMENT</th><th>BREAKDOWN DATE</th><th>PTF DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+</div><div class="footer">UP POLICE EQUIPMENT BREAKDOWN RECORD • KEEP A SECURE BACKUP OF IMPORTANT DATA</div></main><div class="toast" id="toast"></div>
+<script>
+const KEY='upPoliceBreakdownManagement_v2',DRAFT='upPoliceBreakdownDraft_v2';
+const ids=['job','station','equipment','bd','ptf','technician','sp','work','condition','rks','techSignName','officerSignName'];let currentId=null,timer=null,photoData='',signatures={techSign:'',officerSign:''};
+const $=id=>document.getElementById(id),form=$('reportForm');
+function reports(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+let toastT;function setStatus(s){$('saveStatus').textContent=s;if(/SAVED|SUCCESS|RESET|DELETED|ADDED|RESTORED|EXPORTED|DOWNLOADED|FAILED|LIMIT/.test(s)){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}}
+function makeJobNo(){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'UPP-BD-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+String(Date.now()).slice(-5)}
+function dataNow(){let d={};ids.forEach(id=>d[id]=$(id).value);d.photo=photoData;d.signatures={...signatures};return d}
+function fill(d){ids.forEach(id=>$(id).value=d?.[id]||'');photoData=d?.photo||'';signatures={techSign:d?.signatures?.techSign||'',officerSign:d?.signatures?.officerSign||''};$('photoPreview').src=photoData;$('photoPreview').style.display=photoData?'block':'none';['techSign','officerSign'].forEach(id=>{drawSignature(id,signatures[id]);setLock(id,!!signatures[id])});}
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify(dataNow()));setStatus('DRAFT AUTOSAVED ON THIS DEVICE')}catch(e){setStatus('STORAGE LIMIT REACHED — DOWNLOAD BACKUP AND REMOVE LARGE PHOTOS')}}
+function autosave(){clearTimeout(timer);setStatus('SAVING DRAFT...');timer=setTimeout(saveDraft,400)}
+function saveReport(){let d=dataNow();if(!d.station&&!d.equipment&&!d.work){setStatus('PLEASE ENTER STATION OR EQUIPMENT DETAILS BEFORE SAVING');return}if(!d.job)d.job=makeJobNo();$('job').value=d.job;let arr=reports(),now=new Date().toISOString(),r=currentId?arr.find(x=>x.id===currentId):null;if(r){r.data=d;r.updatedAt=now}else{r={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),data:d,createdAt:now,updatedAt:now};arr.push(r);currentId=r.id}try{localStorage.setItem(KEY,JSON.stringify(arr));localStorage.setItem(DRAFT,JSON.stringify(d));render();setStatus('REPORT '+d.job+' SAVED SUCCESSFULLY')}catch(e){setStatus('SAVE FAILED: STORAGE MAY BE FULL. EXPORT BACKUP OR REMOVE A PHOTO.')}}
+function editReport(id){let r=reports().find(x=>x.id===id);if(!r)return;currentId=id;fill(r.data);localStorage.setItem(DRAFT,JSON.stringify(r.data));setStatus('EDITING SAVED REPORT: '+r.data.job);window.scrollTo({top:0,behavior:'smooth'})}
+function deleteReport(id){if(!confirm('DELETE THIS REPORT PERMANENTLY?'))return;localStorage.setItem(KEY,JSON.stringify(reports().filter(r=>r.id!==id)));if(currentId===id){currentId=null;form.reset();fill({});}render();setStatus('REPORT DELETED')}
+function newReport(){if(!confirm('START A NEW REPORT? SAVE CURRENT REPORT FIRST IF REQUIRED.'))return;form.reset();currentId=null;fill({});$('job').value=makeJobNo();localStorage.removeItem(DRAFT);setStatus('NEW REPORT READY — JOB NUMBER GENERATED')}
+function render(){let arr=reports(),q=$('searchBox').value.toUpperCase(),f=$('filterStatus').value;let filtered=arr.filter(r=>{let d=r.data,txt=[d.job,d.station,d.equipment,d.technician,d.bd,d.ptf].join(' ').toUpperCase();let pending=!d.ptf;return txt.includes(q)&&(f==='ALL'||(f==='PENDING'&&pending)||(f==='PTF'&&!pending))});$('reportRows').innerHTML=filtered.slice().reverse().map(r=>{let d=r.data,pending=!d.ptf;return `<tr><td>${esc(d.job)}</td><td>${esc(d.station)}</td><td>${esc(d.equipment)}</td><td>${esc(d.bd)}</td><td>${esc(d.ptf)}</td><td><span class="badge ${pending?'':'good'}">${pending?'PENDING PTF':'PTF DATE ENTERED'}</span></td><td><button class="btn mini" onclick="editReport('${r.id}')">EDIT</button><button class="btn red mini" onclick="deleteReport('${r.id}')">DELETE</button></td></tr>`}).join('')||'<tr><td colspan="7">NO MATCHING REPORTS FOUND</td></tr>';$('totalCount').textContent=arr.length;$('ptfCount').textContent=arr.filter(r=>r.data.ptf).length;$('pendingCount').textContent=arr.filter(r=>!r.data.ptf).length;let ym=new Date().toISOString().slice(0,7);$('monthCount').textContent=arr.filter(r=>(r.data.bd||'').startsWith(ym)).length}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportCSV(){let arr=reports();if(!arr.length){setStatus('NO SAVED REPORTS TO EXPORT');return}let cols=['job','station','equipment','bd','ptf','technician','sp','work','condition','rks','techSignName','officerSignName'];let rows=[['JOB NO.','NAME OF STN.','TYPE OF EQUIPMENT','DATE OF BREAKDOWN','DATE OF PTF','NAME OF TECHNICIAN','S/P CONSUMED','WORK DONE','CONDITION (PTF/BLR)','RKS','TECHNICIAN NAME','VERIFYING OFFICER NAME'],...arr.map(r=>cols.map(c=>r.data[c]||''))];let csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(csv,'UP_POLICE_BREAKDOWN_REPORTS.csv','text/csv;charset=utf-8');setStatus('EXCEL-COMPATIBLE CSV EXPORTED')}
+function backupJSON(){let payload={app:'UP POLICE BREAKDOWN MANAGEMENT SYSTEM',version:2,exportedAt:new Date().toISOString(),reports:reports()};downloadBlob(JSON.stringify(payload,null,2),'UP_POLICE_BREAKDOWN_BACKUP.json','application/json');setStatus('BACKUP FILE DOWNLOADED')}
+function downloadBlob(content,name,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('restoreFile').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(!Array.isArray(obj.reports))throw Error('Invalid backup');if(!confirm('RESTORE BACKUP? EXISTING RECORDS WITH THE SAME ID WILL BE REPLACED.'))return;let map=new Map(reports().map(r=>[r.id,r]));obj.reports.forEach(r=>map.set(r.id,r));localStorage.setItem(KEY,JSON.stringify([...map.values()]));render();setStatus('BACKUP RESTORED SUCCESSFULLY')}catch(err){setStatus('INVALID BACKUP FILE — RESTORE FAILED')}e.target.value=''});
+$('searchBox').addEventListener('input',render);$('filterStatus').addEventListener('change',render);
+document.querySelectorAll('#reportForm input:not([type=date]):not([type=file]),#reportForm textarea').forEach(el=>el.addEventListener('input',()=>{let a=el.selectionStart,b=el.selectionEnd;el.value=el.value.toUpperCase();try{el.setSelectionRange(a,b)}catch(e){}autosave()}));document.querySelectorAll('#reportForm input[type=date],#reportForm select').forEach(el=>el.addEventListener('change',autosave));
+$('photo').addEventListener('change',e=>{let file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){setStatus('PLEASE SELECT AN IMAGE FILE');return}let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{let scale=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.68);$('photoPreview').src=photoData;$('photoPreview').style.display='block';autosave()};img.src=reader.result};reader.readAsDataURL(file)});
+function drawSignature(id,data){
+  const c=$(id),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);
+  if(data){
+    const img=new Image();
+    img.onload=()=>{ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);
+      const scale=Math.min((c.width-24)/img.width,(c.height-24)/img.height);
+      const w=img.width*scale,h=img.height*scale;
+      ctx.drawImage(img,(c.width-w)/2,(c.height-h)/2,w,h);
+    };
+    img.src=data;
+  }
+}
+function clearSignature(id){
+  signatures[id]='';drawSignature(id,'');setLock(id,false);
+  const upload=$(id+'Upload');if(upload)upload.value='';
+  autosave();setStatus('SIGNATURE RESET — SAVE REPORT TO UPDATE THE SAVED RECORD');
+}
+function uploadSignature(event,id){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){setStatus('PLEASE SELECT A SIGNATURE IMAGE');event.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=$(id),ctx=c.getContext('2d');
+      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);
+      const scale=Math.min((c.width-24)/img.width,(c.height-24)/img.height);
+      const w=img.width*scale,h=img.height*scale;
+      ctx.drawImage(img,(c.width-w)/2,(c.height-h)/2,w,h);
+      signatures[id]=c.toDataURL('image/png');
+      setLock(id,true);commitSignature(id,'SIGNATURE IMAGE ADDED & SAVED');
+    };
+    img.onerror=()=>setStatus('COULD NOT READ THIS IMAGE. PLEASE TRY ANOTHER PHOTO.');
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------- signature save / lock ---------- */
+const commitTimers={};
+function setLock(id,on){
+  const box=$(id).closest('.signbox'),btn=$(id+'Save');
+  box.classList.toggle('locked',on);
+  if(btn)btn.textContent=on?'✏️ EDIT SIGNATURE':'💾 SAVE SIGNATURE';
+  if(btn)btn.classList.toggle('green',!on);
+  if(btn)btn.classList.toggle('gold',on);
+}
+function commitSignature(id,msg){
+  clearTimeout(commitTimers[id]);
+  saveDraft();
+  const d=dataNow();
+  if(d.station||d.equipment||d.work){saveReport();setStatus(msg||'SIGNATURE SAVED IN REPORT '+($('job').value))}
+  else setStatus('SIGNATURE SAVED IN DRAFT — ENTER STATION / EQUIPMENT TO SAVE REPORT');
+}
+function toggleSign(id){
+  const box=$(id).closest('.signbox');
+  if(box.classList.contains('locked')){setLock(id,false);setStatus('SIGNATURE UNLOCKED — YOU CAN SIGN AGAIN')}
+  else{
+    if(!signatures[id]){setStatus('PLEASE SIGN FIRST, THEN SAVE');return}
+    setLock(id,true);commitSignature(id,'SIGNATURE SAVED');
+  }
+}
+
+/* ---------- smooth signature drawing ---------- */
+['techSign','officerSign'].forEach(id=>{
+  const c=$(id),ctx=c.getContext('2d'),box=c.closest('.signbox');
+  let drawing=false,pid=null,pts=[],lastW=4;
+  const MIN=3,MAX=7;
+  function pos(e){
+    const r=c.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height,t:e.timeStamp};
+  }
+  function setup(){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0b2150';ctx.fillStyle='#0b2150'}
+  // draw one smooth quadratic segment through midpoints
+  function seg(p0,p1,p2){
+    const m1={x:(p0.x+p1.x)/2,y:(p0.y+p1.y)/2},m2={x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2};
+    const dist=Math.hypot(p2.x-p1.x,p2.y-p1.y),dt=Math.max(1,p2.t-p1.t),speed=dist/dt;
+    let w=MAX-Math.min(speed*2.2,MAX-MIN);          // faster = thinner (pen feel)
+    w=lastW*0.7+w*0.3;lastW=w;                       // smooth width changes
+    ctx.lineWidth=w*2;                               // canvas is 2x resolution
+    ctx.beginPath();ctx.moveTo(m1.x,m1.y);ctx.quadraticCurveTo(p1.x,p1.y,m2.x,m2.y);ctx.stroke();
+  }
+  function start(e){
+    if(box.classList.contains('locked'))return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(drawing)return;
+    e.preventDefault();
+    drawing=true;pid=e.pointerId;pts=[pos(e)];lastW=4;setup();
+    box.classList.add('active');
+    clearTimeout(commitTimers[id]);
+    try{c.setPointerCapture(pid)}catch(err){}
+  }
+  function move(e){
+    if(!drawing||e.pointerId!==pid)return;
+    e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    (evs.length?evs:[e]).forEach(ev=>{
+      const p=pos(ev),last=pts[pts.length-1];
+      if(Math.hypot(p.x-last.x,p.y-last.y)<2)return;
+      pts.push(p);
+      if(pts.length===2){ // first dot so the stroke start is not missing
+        ctx.beginPath();ctx.arc(pts[0].x,pts[0].y,2.5,0,7);ctx.fill();
+      }
+      if(pts.length>=3){const n=pts.length;seg(pts[n-3],pts[n-2],pts[n-1])}
+    });
+  }
+  function end(e){
+    if(!drawing||(e&&e.pointerId!==undefined&&e.pointerId!==pid))return;
+    drawing=false;box.classList.remove('active');
+    if(pts.length>=3){
+      const n=pts.length;                           // finish last tail
+      ctx.lineWidth=lastW*2;ctx.beginPath();
+      ctx.moveTo((pts[n-2].x+pts[n-1].x)/2,(pts[n-2].y+pts[n-1].y)/2);ctx.lineTo(pts[n-1].x,pts[n-1].y);ctx.stroke();
+    }
+    if(pts.length>=2){
+      signatures[id]=c.toDataURL('image/png');
+      saveDraft();
+      setStatus('SIGNATURE CAPTURED — AUTO-SAVING...');
+      // auto-save + lock shortly after the person stops signing
+      clearTimeout(commitTimers[id]);
+      commitTimers[id]=setTimeout(()=>{setLock(id,true);commitSignature(id,'SIGNATURE SAVED')},1600);
+    }
+    pts=[];pid=null;
+  }
+  c.addEventListener('pointerdown',start);
+  c.addEventListener('pointermove',move);
+  c.addEventListener('pointerup',end);
+  c.addEventListener('pointercancel',end);
+  c.addEventListener('contextmenu',e=>e.preventDefault());
+  c.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  c.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+});
+
+/* ---------- UP Police logo (saved in browser; works offline) ---------- */
+const LOGOKEY='upPoliceLogo_v1';
+const FALLBACK='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 116"><path d="M50 3 8 17v38c0 31 19 47 42 58 23-11 42-27 42-58V17z" fill="#102b63" stroke="#f2b84b" stroke-width="5"/><circle cx="50" cy="50" r="22" fill="none" stroke="#f2b84b" stroke-width="3"/><path d="M50 32l5 12h13l-10 8 4 13-12-8-12 8 4-13-10-8h13z" fill="#f2b84b"/><text x="50" y="96" font-size="13" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial">UP POLICE</text></svg>');
+function applyLogo(src){$('logoImg').src=src;document.querySelector('.app').style.setProperty('--wm','url("'+src+'")')}
+$('logoImg').onerror=()=>{$('logoImg').onerror=null;applyLogo(FALLBACK)};
+$('logoFile').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file||!file.type.startsWith('image/'))return;
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{
+    const sc=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const d=c.toDataURL('image/png');
+    try{localStorage.setItem(LOGOKEY,d)}catch(err){}
+    applyLogo(d);setStatus('LOGO SAVED');
+  };im.src=r.result};
+  r.readAsDataURL(file);e.target.value='';
+});
+try{const L=localStorage.getItem(LOGOKEY);if(L)applyLogo(L)}catch(e){}
+try{let draft=localStorage.getItem(DRAFT);if(draft)fill(JSON.parse(draft));else $('job').value=makeJobNo()}catch(e){$('job').value=makeJobNo()}render();
+</script></body></html>

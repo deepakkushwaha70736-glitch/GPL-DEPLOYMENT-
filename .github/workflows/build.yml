@@ -56,6 +56,6 @@ jobs:
         with:
           tag_name: v1.0.0
           name: Hathras Police GPL APK (v1.0.0)
-          body: "Direct download link for Hathras Police GPL APK."
+          body: "Direct download link for Hathras Police GPL APK. Tap on app-debug.apk below to download directly to your Android device."
           files: app/build/outputs/apk/debug/app-debug.apk
         continue-on-error: true

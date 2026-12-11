@@ -112,177 +112,180 @@ fun DirectoryScreen(
         }
     }
 
-    Column(
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .testTag("directory_screen")
+            .testTag("directory_screen"),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Directory Header
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(PoliceNavy900, PoliceNavy800)
+        item(key = "directory_header") {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(PoliceNavy900, PoliceNavy800)
+                        )
                     )
-                )
-                .statusBarsPadding()
-                .padding(16.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(PoliceGold.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (selectedSection == 0) Icons.Default.PhoneInTalk else Icons.Default.CellTower,
-                        contentDescription = null,
-                        tint = PoliceGold,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = if (selectedSection == 0) "📞 Police & Emergency Directory" else "🗼 Station Towers & Distances",
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = if (selectedSection == 0) {
-                            "Hathras District Control Rooms & CUG Numbers"
-                        } else {
-                            "47 Police Stations: DCR Distance (KM) & Antenna Mast Height (FT)"
-                        },
-                        fontSize = 12.sp,
-                        color = PoliceBlue100.copy(alpha = 0.85f)
-                    )
+                    .statusBarsPadding()
+                    .padding(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(PoliceGold.copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (selectedSection == 0) Icons.Default.PhoneInTalk else Icons.Default.CellTower,
+                            contentDescription = null,
+                            tint = PoliceGold,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = if (selectedSection == 0) "📞 Police & Emergency Directory" else "🗼 Station Towers & Distances",
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = if (selectedSection == 0) {
+                                "Hathras District Control Rooms & CUG Numbers"
+                            } else {
+                                "47 Police Stations: DCR Distance (KM) & Antenna Mast Height (FT)"
+                            },
+                            fontSize = 12.sp,
+                            color = PoliceBlue100.copy(alpha = 0.85f)
+                        )
+                    }
                 }
             }
         }
 
         // Section Tabs: Contacts vs Station Towers
-        TabRow(
-            selectedTabIndex = selectedSection,
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = PoliceNavy800,
-            indicator = { tabPositions ->
-                TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(tabPositions[selectedSection]),
-                    color = PoliceBlue700
+        item(key = "directory_tabs") {
+            TabRow(
+                selectedTabIndex = selectedSection,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = PoliceNavy800,
+                indicator = { tabPositions ->
+                    TabRowDefaults.SecondaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(tabPositions[selectedSection]),
+                        color = PoliceBlue700
+                    )
+                }
+            ) {
+                Tab(
+                    selected = selectedSection == 0,
+                    onClick = { selectedSection = 0; filterQuery = "" },
+                    text = {
+                        Text(
+                            text = "CUG Contacts (${contacts.size})",
+                            fontWeight = if (selectedSection == 0) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 13.sp
+                        )
+                    }
+                )
+                Tab(
+                    selected = selectedSection == 1,
+                    onClick = { selectedSection = 1; filterQuery = "" },
+                    text = {
+                        Text(
+                            text = "Station Towers (${stationDistances.size})",
+                            fontWeight = if (selectedSection == 1) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 13.sp
+                        )
+                    }
                 )
             }
-        ) {
-            Tab(
-                selected = selectedSection == 0,
-                onClick = { selectedSection = 0; filterQuery = "" },
-                text = {
-                    Text(
-                        text = "CUG Contacts (${contacts.size})",
-                        fontWeight = if (selectedSection == 0) FontWeight.Bold else FontWeight.Normal,
-                        fontSize = 13.sp
-                    )
-                }
-            )
-            Tab(
-                selected = selectedSection == 1,
-                onClick = { selectedSection = 1; filterQuery = "" },
-                text = {
-                    Text(
-                        text = "Station Towers (${stationDistances.size})",
-                        fontWeight = if (selectedSection == 1) FontWeight.Bold else FontWeight.Normal,
-                        fontSize = 13.sp
-                    )
-                }
-            )
         }
 
         // Search Bar for both tabs
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-        ) {
-            OutlinedTextField(
-                value = filterQuery,
-                onValueChange = { filterQuery = it },
-                placeholder = {
-                    Text(
-                        text = if (selectedSection == 0) "Search contacts by name, role, number..." else "Search 47 stations by name, distance, height...",
-                        fontSize = 13.sp
-                    )
-                },
-                leadingIcon = {
-                    Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = PoliceBlue700)
-                },
-                trailingIcon = {
-                    if (filterQuery.isNotEmpty()) {
-                        IconButton(onClick = { filterQuery = "" }) {
-                            Icon(imageVector = Icons.Default.Clear, contentDescription = "Clear")
+        item(key = "directory_search") {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 2.dp)
+            ) {
+                OutlinedTextField(
+                    value = filterQuery,
+                    onValueChange = { filterQuery = it },
+                    placeholder = {
+                        Text(
+                            text = if (selectedSection == 0) "Search contacts by name, role, number..." else "Search 47 stations by name, distance, height...",
+                            fontSize = 13.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = PoliceBlue700)
+                    },
+                    trailingIcon = {
+                        if (filterQuery.isNotEmpty()) {
+                            IconButton(onClick = { filterQuery = "" }) {
+                                Icon(imageVector = Icons.Default.Clear, contentDescription = "Clear")
+                            }
                         }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = PoliceBlue700,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = PoliceBlue700,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         if (selectedSection == 0) {
             // Category Filter Chips for Contacts
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 1.dp
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        categories.forEach { cat ->
-                            val isSelected = selectedCategory == cat
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { selectedCategory = cat },
-                                label = {
-                                    Text(
-                                        text = cat,
-                                        fontSize = 12.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+            item(key = "directory_chips") {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 1.dp
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            categories.forEach { cat ->
+                                val isSelected = selectedCategory == cat
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { selectedCategory = cat },
+                                    label = {
+                                        Text(
+                                            text = cat,
+                                            fontSize = 12.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = PoliceBlue700,
+                                        selectedLabelColor = Color.White
                                     )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = PoliceBlue700,
-                                    selectedLabelColor = Color.White
                                 )
-                            )
+                            }
                         }
                     }
                 }
             }
 
-            // Contact List
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("directory_list"),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(
-                    items = filteredContacts,
-                    key = { "${it.title}_${it.number}" }
-                ) { contact ->
+            items(
+                items = filteredContacts,
+                key = { "${it.title}_${it.number}" }
+            ) { contact ->
+                Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                     ContactCard(
                         contact = contact,
                         onDial = { dialNumber(context, contact.number) },
@@ -294,15 +297,8 @@ fun DirectoryScreen(
                 }
             }
         } else {
-            // Station Distances & Towers List (47 Stations from set_at_evry_stn_9551a076.pdf)
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("station_towers_list"),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item {
+            item(key = "station_roster_banner") {
+                Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                     Card(
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = PoliceNavy900),
@@ -326,11 +322,13 @@ fun DirectoryScreen(
                         }
                     }
                 }
+            }
 
-                items(
-                    items = filteredStations,
-                    key = { it.slNo }
-                ) { item ->
+            items(
+                items = filteredStations,
+                key = { it.slNo }
+            ) { item ->
+                Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                     StationTowerCard(
                         item = item,
                         onCopy = {

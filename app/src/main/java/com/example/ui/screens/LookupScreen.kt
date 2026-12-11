@@ -20,12 +20,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddLocationAlt
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -71,86 +75,207 @@ fun LookupScreen(
     onToggleBookmark: (GplDeployment) -> Unit,
     onViewDetail: (GplDeployment) -> Unit,
     onOpenAbout: () -> Unit = {},
+    isAdmin: Boolean = false,
+    transferCount: Int = 0,
+    onEditDeployment: (GplDeployment) -> Unit = {},
+    onTransferSet: (GplDeployment) -> Unit = {},
+    onOpenAddDeployment: () -> Unit = {},
+    onOpenTransferHistory: () -> Unit = {},
+    onOpenAdminPanel: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     val bookmarkedKeySet = bookmarks.map { it.recordKey }.toSet()
 
-    Column(
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .testTag("lookup_screen")
+            .testTag("search_results_list"),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Top Police Header with Stats
-        PoliceHeader(
-            totalEntries = totalDeployments,
-            totalCodes = totalCodes,
-            currentMatches = searchResults.size,
-            onOpenAbout = onOpenAbout
-        )
+        // Top Police Header with Stats (scrolls smoothly with content)
+        item(key = "gpl_police_header") {
+            PoliceHeader(
+                totalEntries = totalDeployments,
+                totalCodes = totalCodes,
+                currentMatches = searchResults.size,
+                onOpenAbout = onOpenAbout
+            )
+        }
+
+        // Admin / Transfer Quick Action Strip
+        item(key = "gpl_admin_action_bar") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (isAdmin) {
+                    Surface(
+                        onClick = onOpenAddDeployment,
+                        shape = RoundedCornerShape(10.dp),
+                        color = PoliceNavy800,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("lookup_add_station_btn")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AddLocationAlt,
+                                contentDescription = null,
+                                tint = Color(0xFFFFD600),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = "नया रिकॉर्ड",
+                                color = Color.White,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    onClick = onOpenTransferHistory,
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFF0F766E),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("lookup_transfer_history_btn")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.History,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "ट्रांसफर ($transferCount)",
+                            color = Color.White,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                if (isAdmin) {
+                    Surface(
+                        onClick = onOpenAdminPanel,
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color(0xFFD97706),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("lookup_admin_panel_btn")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AdminPanelSettings,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = "Admin",
+                                color = Color.White,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
         // Search & Filter Bar
-        SearchFilterBar(
-            query = query,
-            mode = mode,
-            selectedCategory = selectedCategory,
-            recentSearches = recentSearches,
-            onQueryChanged = onQueryChanged,
-            onModeChanged = onModeChanged,
-            onCategoryChanged = onCategoryChanged,
-            onClearSearch = onClearSearch,
-            onRecentSearchClicked = onRecentSearchClicked,
-            onClearRecentSearches = onClearRecentSearches
-        )
+        item(key = "gpl_search_filter_bar") {
+            SearchFilterBar(
+                query = query,
+                mode = mode,
+                selectedCategory = selectedCategory,
+                recentSearches = recentSearches,
+                onQueryChanged = onQueryChanged,
+                onModeChanged = onModeChanged,
+                onCategoryChanged = onCategoryChanged,
+                onClearSearch = onClearSearch,
+                onRecentSearchClicked = onRecentSearchClicked,
+                onClearRecentSearches = onClearRecentSearches
+            )
+        }
 
         // Results Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Deployment Results",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = "${searchResults.size} match${if (searchResults.size == 1) "" else "es"}",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = PoliceBlue700
-            )
+        item(key = "gpl_results_header") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Deployment Results",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "${searchResults.size} match${if (searchResults.size == 1) "" else "es"}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PoliceBlue700
+                )
+            }
         }
 
         // List or Empty/Loading State
         if (isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = PoliceBlue700)
+            item(key = "gpl_loading") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = PoliceBlue700)
+                }
             }
         } else if (searchResults.isEmpty()) {
-            EmptySearchState(
-                query = query,
-                mode = mode
-            )
+            item(key = "gpl_empty") {
+                EmptySearchState(
+                    query = query,
+                    mode = mode
+                )
+            }
         } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("search_results_list"),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(
-                    items = searchResults,
-                    key = { it.uniqueKey }
-                ) { deployment ->
+            items(
+                items = searchResults,
+                key = { it.uniqueKey }
+            ) { deployment ->
+                Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                     DeploymentCard(
                         deployment = deployment,
                         searchQuery = query,
@@ -169,13 +294,16 @@ fun LookupScreen(
                             val summary = buildDeploymentSummary(deployment)
                             shareText(context, summary, "GPL Deployment: ${deployment.location ?: "Record"}")
                         },
-                        onViewDetail = { onViewDetail(deployment) }
+                        onViewDetail = { onViewDetail(deployment) },
+                        isAdmin = isAdmin,
+                        onEdit = { onEditDeployment(deployment) },
+                        onTransfer = { onTransferSet(deployment) }
                     )
                 }
+            }
 
-                item {
-                    FooterNotice()
-                }
+            item(key = "gpl_footer") {
+                FooterNotice()
             }
         }
     }
@@ -185,7 +313,7 @@ fun LookupScreen(
 private fun EmptySearchState(query: String, mode: SearchMode) {
     Box(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
